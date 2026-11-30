@@ -1,0 +1,31 @@
+=== VERIFIKASI TAHAP 2: src/features.py ===
+[PASS] (a) Sampel uji: Data/Test_submission/Test_submission/100bpm-808-like-drum-loop-74838.wav
+       validate_audio -> (True, 'Berkas valid dan siap diklasifikasi.')
+       shape 42=(42,) (float64), shape 40=(40,) (float64), finite=True
+       max_abs_diff(path vs bytes) = 0.000e+00
+[PASS] (b.1) Cek 1 (.mp3, 0 byte, corrupt) -> 'Format berkas tidak valid atau tidak dapat dibaca'
+[PASS] (b.2) Cek 2 (header 44 byte, 0 sampel) -> 'Berkas audio tidak memiliki data sampel'
+[PASS] (b.3) Cek 3 (0.5 detik & 131 detik) -> 'Durasi audio di luar rentang 1 sampai 130 detik'
+[PASS] (b.4) Cek 4 (2 detik, peak=0.0005) -> 'Audio terdeteksi senyap'
+[PASS] (c) Cek statis src/features.py bebas impor sklearn
+
+--- Ringkasan Nilai Contoh Fitur (42 fitur) ---
+min       : -46.139999
+max       : 9.844555
+mfcc_0..2 : [-46.139999, -4.908617, 2.907196]
+rms_mean  : 0.097892
+rms_std   : 0.101239
+
+--- Struktur Subfolder Aktual di Data/ ---
+Data/Test_submission/ -> direct_wav=0, total_wav=80
+Data/Test_submission/Test_submission/ -> direct_wav=80, total_wav=80
+Data/Train_submission/ -> direct_wav=0, total_wav=2628
+Data/Train_submission/Train_submission/ -> direct_wav=2628, total_wav=2628
+
+--- Berkas di Root Data/ ---
+Data/.gitkeep (0 bytes)
+Data/archive.zip (5795730378 bytes)
+Data/Metadata_Test.csv (3399 bytes)
+Data/Metadata_Train.csv (103951 bytes)
+
+STATUS AKHIR: ALL TESTS PASSED
