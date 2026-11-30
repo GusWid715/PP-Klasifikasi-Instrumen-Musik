@@ -33,8 +33,12 @@ Dokumen ini adalah sumber kebenaran tunggal (Single Source of Truth) yang disela
 program/
 ├── context.md                  # Dokumen spesifikasi sistem (berkas ini)
 ├── Data/
-│   ├── Train/                  # 2.628 berkas .wav data latih bawaan dataset (4 sub-folder kelas)
-│   ├── Test/                   # 80 berkas .wav data uji bawaan dataset (4 sub-folder kelas)
+│   ├── Train_submission/
+│   │   └── Train_submission/   # 2.628 berkas .wav data latih bawaan dataset (datar tanpa subfolder kelas)
+│   ├── Test_submission/
+│   │   └── Test_submission/    # 80 berkas .wav data uji bawaan dataset (datar tanpa subfolder kelas)
+│   ├── Metadata_Train.csv      # Metadata nama berkas dan label data latih
+│   ├── Metadata_Test.csv       # Metadata nama berkas dan label data uji
 │   └── extracted_features.csv  # Cache hasil ekstraksi 42 fitur akustik dari seluruh data latih dan uji
 ├── src/
 │   ├── __init__.py
@@ -136,6 +140,9 @@ Urutan baku 4 label instrumen (indeks `0` sampai `3`, urut abjad, dikunci untuk 
    - **Data Latih:** 2.628 berkas `.wav` (700 Guitar, 700 Drum, 700 Violin, 528 Piano).
    - **Data Uji:** 80 berkas `.wav`.
    - Data uji tidak pernah dilibatkan dalam validasi silang maupun pemilihan hyperparameter.
+   - **Lokasi Folder Audio Aktual:** Data latih berada di `Data/Train_submission/Train_submission/` (2.628 berkas `.wav` datar tanpa subfolder kelas) dan data uji berada di `Data/Test_submission/Test_submission/` (80 berkas `.wav` datar tanpa subfolder kelas).
+   - **Kolom Metadata & Rekonsiliasi Berkas:** Kedua CSV (`Data/Metadata_Train.csv` dan `Data/Metadata_Test.csv`) memakai kolom `FileName` dan `Class`. `Metadata_Test.csv` cocok 100% (80 baris, 20 per kelas); `Metadata_Train.csv` memuat 2.629 baris dengan 700 nama berkas `Sound_Drum` berkonflik sebagai `Sound_Violin` (dan `loop-16247.wav` juga sebagai `Sound_Piano`) sementara 700 berkas violin di folder tidak tercatat di CSV, sehingga baris konflik non-`Sound_Drum` dihapus dan 700 berkas tak terdaftar dipetakan ke `Violin` (total 2.628 berkas unik).
+   - **Pemetaan Eksak Label CSV ke Urutan Baku:** `Sound_Drum` -> `"Drum"` (`0`), `Sound_Guitar` dan `Sound_Guiatr` (salah ketik di `Metadata_Test.csv`) -> `"Guitar"` (`1`), `Sound_Piano` -> `"Piano"` (`2`), `Sound_Violin` -> `"Violin"` (`3`).
 
 2. **Stratified 5-Fold CV pada Data Latih (Subbab 3.6.2):**
    - Dibentuk **satu kali** sebelum perulangan skenario S1 dan S2 menggunakan `random_seed = 42` agar kedua skenario dievaluasi pada partisi fold yang identik.
