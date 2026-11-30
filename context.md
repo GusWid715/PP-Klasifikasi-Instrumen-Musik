@@ -9,6 +9,7 @@ Dokumen ini adalah sumber kebenaran tunggal (Single Source of Truth) yang disela
    - Seluruh algoritma klasifikasi Random Forest, pembagian lipatan Stratified 5-Fold CV, dan perhitungan metrik evaluasi **WAJIB** diimplementasikan secara mandiri hanya menggunakan `numpy` dan pustaka standar Python (`collections`, `json`, `math`, dll.).
    - Pustaka `soundfile`, `librosa`, dan `scipy` **HANYA** diizinkan untuk pembacaan header/sinyal berkas audio, validasi audio, prapemrosesan sinyal, serta ekstraksi fitur akustik MFCC dan RMS sesuai parameter di dokumen ini.
    - Pustaka `pandas` **HANYA** diizinkan untuk operasi I/O baca/tulis tabel CSV (`extracted_features.csv` dan hasil evaluasi di `results/`) serta struktur DataFrame untuk grafik batang Altair di `app.py`.
+   - Pustaka `matplotlib` **HANYA** diizinkan untuk pembuatan grafik evaluasi statis di `results/`.
 
 2. **Batasan Penyimpanan:**
    - Sistem tidak menggunakan basis data relasional maupun server basis data.
@@ -23,7 +24,7 @@ Dokumen ini adalah sumber kebenaran tunggal (Single Source of Truth) yang disela
    - Jangan merombak tata letak visual/UI utama yang sudah ada pada `app.py`; hubungkan logika validasi, ekstraksi fitur, dan inferensi dari `src/` serta pembacaan `model.json`.
 
 4. **Versi Pustaka (`requirements.txt`):**
-   - Gunakan `numpy>=1.22.0` (mendukung parameter `method='linear'` pada `np.percentile`), `scipy>=1.8.0`, `librosa>=0.10.0`, `soundfile>=0.12.0`, `pandas>=1.4.0`, `streamlit>=1.20.0`, `altair>=5.0.0`.
+   - Gunakan `numpy>=1.22.0` (mendukung parameter `method='linear'` pada `np.percentile`), `scipy>=1.8.0`, `librosa>=0.10.0`, `soundfile>=0.12.0`, `pandas>=1.4.0`, `streamlit>=1.20.0`, `altair>=5.0.0`, `matplotlib>=3.5.0`.
 
 ---
 
@@ -45,7 +46,7 @@ program/
 │   ├── features.py             # Validasi berkas audio (Subbab 3.7.1), prapemrosesan (3.4), & ekstraksi 42 fitur (3.5)
 │   ├── model_rf.py             # Implementasi mandiri class RandomForest (Subbab 3.6.1 & inferensi 3.7.2)
 │   └── metrics.py              # Implementasi mandiri Stratified 5-Fold CV dan Metrik Evaluasi (Subbab 3.6.2 & 3.6.3)
-├── results/                    # Artefak evaluasi: cv_tuning_results.csv, best_hyperparameters.json, test_evaluation_summary.csv, confusion_matrices.json
+├── results/                    # Artefak evaluasi: cv_tuning_results.csv, best_hyperparameters.json, test_evaluation_summary.csv, confusion_matrices.json, cm_S1.png, cm_S2.png, macro_metrics_comparison.png, per_class_metrics_comparison.png
 ├── train.py                    # Skrip utama Fase Pembangunan Model Offline (Subbab 3.6 & KN-02)
 ├── app.py                      # Aplikasi Streamlit Fase Inferensi Online (Subbab 3.7, 3.8, KN-01, KN-03)
 ├── model.json                  # Berkas statis model terpilih (Struktur Pohon RF, Konfigurasi Fitur 40/42, Daftar 4 Label)

@@ -1,7 +1,12 @@
+import argparse
 import ast
 import json
 from pathlib import Path
 import time
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from src.features import extract_features, get_feature_names
@@ -389,6 +394,189 @@ def evaluate_and_select_model(
     return selected_scenario, test_eval, df_test_summary, df_per_class, best_hp_payload
 
 
+# Buat 4 gambar visualisasi evaluasi beresolusi tinggi (300 DPI) di folder results/
+def generate_evaluation_plots() -> list[Path]:
+    cm_data = json.loads((RESULTS_DIR / "confusion_matrices.json").read_text(encoding="utf-8"))
+    df_summary = pd.read_csv(RESULTS_DIR / "test_evaluation_summary.csv").set_index("scenario")
+    df_per_class = pd.read_csv(RESULTS_DIR / "per_class_metrics.csv")
+    labels = cm_data["labels"]
+    output_paths: list[Path] = []
+
+    # 1 & 2. Heatmap Confusion Matrix 4x4 untuk S1 dan S2
+    cm_specs = [
+        ("S1", "Skenario S1 (RF - 40 Fitur MFCC)", RESULTS_DIR / "cm_S1.png"),
+        ("S2", "Skenario S2 (RF - 42 Fitur MFCC + RMS)", RESULTS_DIR / "cm_S2.png"),
+    ]
+    for sc, desc, out_path in cm_specs:
+        cm = np.asarray(cm_data[sc], dtype=np.int64)
+        acc = float(df_summary.loc[sc, "test_accuracy"])
+        mf1 = float(df_summary.loc[sc, "test_macro_f1"])
+
+        fig, ax = plt.subplots(figsize=(6.4, 5.4), facecolor="white")
+        ax.set_facecolor("white")
+        im = ax.imshow(cm, interpolation="nearest", cmap="Blues")
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+
+        ax.set_xticks(np.arange(len(labels)))
+        ax.set_yticks(np.arange(len(labels)))
+        ax.set_xticklabels(labels, fontsize=10)
+        ax.set_yticklabels(labels, fontsize=10)
+        ax.set_xlabel("Label Prediksi", fontsize=11, labelpad=8)
+        ax.set_ylabel("Label Aktual", fontsize=11, labelpad=8)
+        ax.set_title(
+            f"Confusion Matrix {desc}\nAccuracy = {acc:.4f} | Macro F1 = {mf1:.4f}",
+            fontsize=11,
+            fontweight="bold",
+            pad=12,
+        )
+
+        # Anotasi jumlah sampel absolut di tiap sel dengan kontras adaptif
+        thresh = cm.max() / 2.0
+        for i in range(cm.shape[0]):
+            for j in range(cm.shape[1]):
+                val = int(cm[i, j])
+                txt_color = "white" if val > thresh else "#0F172A"
+                ax.text(
+                    j,
+                    i,
+                    f"{val:d}",
+                    ha="center",
+                    va="center",
+                    color=txt_color,
+                    fontsize=12,
+                    fontweight="bold",
+                )
+
+        fig.tight_layout()
+        fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white")
+        plt.close(fig)
+        output_paths.append(out_path)
+
+    # 3. Grouped bar chart perbandingan 4 metrik makro S1 vs S2
+    macro_cols = [
+        ("Accuracy", "test_accuracy"),
+        ("Macro Precision", "test_macro_precision"),
+        ("Macro Recall", "test_macro_recall"),
+        ("Macro F1", "test_macro_f1"),
+    ]
+    metric_names = [m[0] for m in macro_cols]
+    vals_s1 = [float(df_summary.loc["S1", col]) for _, col in macro_cols]
+    vals_s2 = [float(df_summary.loc["S2", col]) for _, col in macro_cols]
+
+    x_pos = np.arange(len(metric_names))
+    bar_width = 0.34
+    fig, ax = plt.subplots(figsize=(8.4, 5.0), facecolor="white")
+    ax.set_facecolor("white")
+    bars_s1 = ax.bar(x_pos - bar_width / 2, vals_s1, bar_width, label="S1 (40 Fitur MFCC)", color="#64748B")
+    bars_s2 = ax.bar(x_pos + bar_width / 2, vals_s2, bar_width, label="S2 (42 Fitur MFCC + RMS)", color="#2563EB")
+
+    for bars in (bars_s1, bars_s2):
+        for bar in bars:
+            h = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                h + 0.015,
+                f"{h:.4f}",
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                fontweight="bold",
+                color="#0F172A",
+            )
+
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(metric_names, fontsize=10)
+    ax.set_ylim(0.0, 1.05)
+    ax.set_ylabel("Skor Evaluasi", fontsize=11)
+    ax.set_title(
+        "Perbandingan Metrik Evaluasi Makro S1 vs S2 (80 Data Uji)",
+        fontsize=12,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.yaxis.grid(True, linestyle="--", alpha=0.4, color="#94A3B8")
+    ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(frameon=True, facecolor="white", edgecolor="#CBD5E1", loc="upper right")
+
+    macro_path = RESULTS_DIR / "macro_metrics_comparison.png"
+    fig.tight_layout()
+    fig.savefig(macro_path, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    output_paths.append(macro_path)
+
+    # 4. Grafik 2 panel berdampingan metrik per kelas untuk S1 dan S2
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.2), sharey=True, facecolor="white")
+    panel_specs = [
+        ("S1", "S1: 40 Fitur MFCC", axes[0]),
+        ("S2", "S2: 42 Fitur MFCC + RMS", axes[1]),
+    ]
+    cls_x = np.arange(len(labels))
+    w3 = 0.25
+    metric_defs = [
+        ("Precision", "precision", "#2563EB"),
+        ("Recall", "recall", "#0D9488"),
+        ("F1-Score", "f1", "#D97706"),
+    ]
+
+    for sc, panel_title, ax in panel_specs:
+        ax.set_facecolor("white")
+        sub = df_per_class[df_per_class["scenario"] == sc].set_index("label").reindex(labels)
+        for idx_m, (m_label, col_name, color_hex) in enumerate(metric_defs):
+            offset = (idx_m - 1) * w3
+            vals = sub[col_name].to_numpy(dtype=np.float64)
+            bars = ax.bar(cls_x + offset, vals, w3, label=m_label, color=color_hex)
+            for bar in bars:
+                h = bar.get_height()
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2,
+                    h + 0.015,
+                    f"{h:.2f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8,
+                    fontweight="bold",
+                    color="#0F172A",
+                )
+
+        ax.set_xticks(cls_x)
+        ax.set_xticklabels(labels, fontsize=10)
+        ax.set_ylim(0.0, 1.05)
+        ax.set_title(panel_title, fontsize=11, fontweight="bold", pad=10)
+        ax.yaxis.grid(True, linestyle="--", alpha=0.4, color="#94A3B8")
+        ax.set_axisbelow(True)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    axes[0].set_ylabel("Skor Metrik", fontsize=11)
+    handles, leg_labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        leg_labels,
+        loc="upper center",
+        ncol=3,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CBD5E1",
+        bbox_to_anchor=(0.5, 0.96),
+    )
+    fig.suptitle(
+        "Perbandingan Precision, Recall, dan F1-Score Per Kelas (80 Data Uji)",
+        fontsize=12,
+        fontweight="bold",
+        y=1.02,
+    )
+
+    per_class_path = RESULTS_DIR / "per_class_metrics_comparison.png"
+    fig.tight_layout(rect=[0, 0, 1, 0.90])
+    fig.savefig(per_class_path, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    output_paths.append(per_class_path)
+
+    return output_paths
+
+
 # Jalankan seluruh 6 pemeriksaan otomatis Definition of Done (Bagian 8 context.md)
 def verify_definition_of_done(
     df_features: pd.DataFrame,
@@ -494,6 +682,21 @@ def verify_definition_of_done(
 
 # Titik masuk utama Fase Pembangunan Model Offline (Subbab 3.6 & KN-02)
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Pelatihan dan evaluasi Random Forest")
+    parser.add_argument(
+        "--plots-only",
+        action="store_true",
+        help="Hasilkan grafik evaluasi PNG dari artefak results/ tanpa melatih ulang",
+    )
+    args = parser.parse_args()
+
+    # Mode cepat untuk membuat ulang gambar evaluasi dari artefak results/ yang ada
+    if args.plots_only:
+        plot_paths = generate_evaluation_plots()
+        for p in plot_paths:
+            print(f"Tersimpan: {p.as_posix()} ({p.stat().st_size:,} bytes)")
+        return
+
     t_total = time.perf_counter()
 
     # Muat cache fitur tanpa menimpa Data/extracted_features.csv
@@ -521,6 +724,9 @@ def main() -> None:
     selected_scenario, test_eval, df_test_summary, df_per_class, best_hp_payload = (
         evaluate_and_select_model(trained_models, best_hp_summary, X_uji_full, y_uji)
     )
+
+    # Buat 4 gambar visualisasi evaluasi statis di folder results/
+    generate_evaluation_plots()
 
     # Jalankan 6 pemeriksaan otomatis Definition of Done
     dod_lines = verify_definition_of_done(
