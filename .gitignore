@@ -1,0 +1,9 @@
+pola/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+dataset/
+Data/Train/
+Data/Test/
+*.zip
