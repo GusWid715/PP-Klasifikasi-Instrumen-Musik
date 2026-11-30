@@ -1,0 +1,22 @@
+=== VERIFIKASI TAHAP 7: app.py (INTEGRASI INFERENSI STREAMLIT) ===
+[PASS] (a) Cek statis AST: sintaks valid, bebas pustaka ML, impor src.features & src.model_rf, @st.cache_resource aktif, bebas tulis disk
+
+--- (c) Uji End-to-End Pipeline Inferensi (model.json) ---
+  [Sampel Drum] 100bpm-808-like-drum-loop-74838.wav (durasi=19.27s) | aktual=Drum -> pred=Drum (100.00%) | waktu=3.2398s | dist=[Drum:100.00%, Guitar:0.00%, Piano:0.00%, Violin:0.00%]
+  [Sampel Guitar] acoustic-guitar-logo-13084.wav (durasi=5.98s) | aktual=Guitar -> pred=Piano (56.67%) | waktu=0.0274s | dist=[Drum:26.67%, Guitar:13.33%, Piano:56.67%, Violin:3.33%]
+  [Sampel Piano] ROOM-room8-MUS-beethoven1.wav (durasi=43.00s) | aktual=Piano -> pred=Piano (46.67%) | waktu=0.1550s | dist=[Drum:0.00%, Guitar:43.33%, Piano:46.67%, Violin:10.00%]
+  [Sampel Violin] Sad-Violin-A-www.fesliyanstudios.com.wav (durasi=7.13s) | aktual=Violin -> pred=Violin (83.33%) | waktu=0.0307s | dist=[Drum:3.33%, Guitar:3.33%, Piano:10.00%, Violin:83.33%]
+  [Durasi Terpanjang (110.23s)] guitar-song-57789.wav (durasi=110.23s) | aktual=Guitar -> pred=Piano (63.33%) | waktu=0.3427s | dist=[Drum:6.67%, Guitar:10.00%, Piano:63.33%, Violin:20.00%]
+[PASS] (b) Smoke rendering Streamlit AppTest Halaman 1 & Halaman 2 lolos tanpa exception maupun warning
+[PASS] (c) Seluruh 5 uji end-to-end (4 kelas + berkas terpanjang) lolos KN-01 (< 10 detik) dan total skor 100%
+
+--- (d) Uji Ketahanan Masukan Tidak Valid (KN-03) ---
+  [PASS] non_wav.mp3        -> 'Format berkas tidak valid atau tidak dapat dibaca'
+  [PASS] empty.wav          -> 'Format berkas tidak valid atau tidak dapat dibaca'
+  [PASS] corrupt.wav        -> 'Format berkas tidak valid atau tidak dapat dibaca'
+  [PASS] zero_samples.wav   -> 'Berkas audio tidak memiliki data sampel'
+  [PASS] short_0.5s.wav     -> 'Durasi audio di luar rentang 1 sampai 130 detik'
+  [PASS] long_131s.wav      -> 'Durasi audio di luar rentang 1 sampai 130 detik'
+  [PASS] silent_0.0005.wav  -> 'Audio terdeteksi senyap'
+
+STATUS AKHIR: ALL TESTS PASSED
