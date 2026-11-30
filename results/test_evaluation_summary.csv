@@ -1,0 +1,3 @@
+scenario,num_features,best_max_depth,best_n_estimators,cv_macro_f1,test_accuracy,test_macro_precision,test_macro_recall,test_macro_f1,selected
+S1,40,10,30,0.9600681405177156,0.775,0.7736842105263158,0.775,0.7693376068376068,False
+S2,42,10,30,0.9604394843181044,0.7875,0.7875,0.7875,0.7845238095238094,True

@@ -1,0 +1,80 @@
+=== RINGKASAN TAHAP 6: PELATIHAN, EVALUASI, & DEFINITION OF DONE ===
+
+--- 1. Hasil Grid Search Stratified 5-Fold CV (12 Kombinasi) ---
+scenario  num_features  max_depth  n_estimators  fold_1_f1  fold_2_f1  fold_3_f1  fold_4_f1  fold_5_f1  mean_macro_f1  std_macro_f1
+      S1            40          5            10   0.914201   0.914807   0.897574   0.910302   0.896325       0.906642      0.008073
+      S1            40          5            20   0.928596   0.939228   0.920509   0.926197   0.919826       0.926871      0.007018
+      S1            40          5            30   0.928734   0.943181   0.922609   0.937909   0.932690       0.933025      0.007128
+      S1            40         10            10   0.949705   0.956632   0.946036   0.961310   0.940373       0.950811      0.007444
+      S1            40         10            20   0.955549   0.958598   0.952682   0.966864   0.960591       0.958857      0.004822
+      S1            40         10            30   0.953542   0.956747   0.949165   0.970731   0.970156       0.960068      0.008809
+      S2            42          5            10   0.923871   0.930136   0.888000   0.922861   0.896629       0.912300      0.016731
+      S2            42          5            20   0.927686   0.948180   0.907888   0.946365   0.927956       0.931615      0.014722
+      S2            42          5            30   0.928423   0.943666   0.914568   0.951677   0.937824       0.935231      0.012819
+      S2            42         10            10   0.943030   0.957847   0.932111   0.958144   0.954403       0.949107      0.010118
+      S2            42         10            20   0.950520   0.962719   0.945598   0.965883   0.967956       0.958535      0.008853
+      S2            42         10            30   0.952822   0.958866   0.945512   0.976376   0.968621       0.960439      0.010993
+
+--- 2. Hyperparameter Terbaik per Skenario ---
+{
+  "S1": {
+    "num_features": 40,
+    "max_depth": 10,
+    "n_estimators": 30,
+    "max_features": 6,
+    "mean_cv_macro_f1": 0.9600681405177156
+  },
+  "S2": {
+    "num_features": 42,
+    "max_depth": 10,
+    "n_estimators": 30,
+    "max_features": 6,
+    "mean_cv_macro_f1": 0.9604394843181044
+  },
+  "selected_scenario": "S2",
+  "selected_num_features": 42
+}
+
+--- 3. Ringkasan Evaluasi pada 80 Data Uji (S1 vs S2) ---
+scenario  num_features  best_max_depth  best_n_estimators  cv_macro_f1  test_accuracy  test_macro_precision  test_macro_recall  test_macro_f1  selected
+      S1            40              10                 30     0.960068         0.7750              0.773684             0.7750       0.769338     False
+      S2            42              10                 30     0.960439         0.7875              0.787500             0.7875       0.784524      True
+
+--- 4. Metrik Per Kelas pada 80 Data Uji ---
+scenario  class_idx  label  tp  fp  fn  support  precision  recall       f1
+      S1          0   Drum  17   2   3       20   0.894737    0.85 0.871795
+      S1          1 Guitar  12   4   8       20   0.750000    0.60 0.666667
+      S1          2  Piano  13   7   7       20   0.650000    0.65 0.650000
+      S1          3 Violin  20   5   0       20   0.800000    1.00 0.888889
+      S2          0   Drum  18   2   2       20   0.900000    0.90 0.900000
+      S2          1 Guitar  12   4   8       20   0.750000    0.60 0.666667
+      S2          2  Piano  13   9   7       20   0.590909    0.65 0.619048
+      S2          3 Violin  20   2   0       20   0.909091    1.00 0.952381
+
+--- 5. Confusion Matrix 4x4 (Baris=Aktual, Kolom=Prediksi) ---
+Label urutan baku: ['Drum', 'Guitar', 'Piano', 'Violin']
+S1 (40 fitur):
+[[17  0  2  1]
+ [ 1 12  5  2]
+ [ 1  4 13  2]
+ [ 0  0  0 20]]
+S2 (42 fitur):
+[[18  0  2  0]
+ [ 1 12  7  0]
+ [ 1  4 13  2]
+ [ 0  0  0 20]]
+
+--- 6. Ringkasan Model Terpilih & Waktu Eksekusi ---
+Skenario terpilih : S2 (42 fitur)
+Ukuran model.json : 954,155 bytes
+Total waktu proses: 305.49 detik
+
+--- 7. Verifikasi Definition of Done (6 Pemeriksaan) ---
+[PASSED] Cek 1 (Cache Fitur): 2.628 train + 80 test, 42 fitur numerik bebas NaN/Inf
+[PASSED] Cek 2 (Artefak Evaluasi): CV 12 baris, best HP JSON, summary 2 baris, 2 CM 4x4 (total 80)
+[PASSED] Cek 3 (model.json): valid 3 kunci, num_features=42, labels=4, rf_trees=30
+[PASSED] Cek 4 (Inferensi 1 Sampel): pred=Drum (0), total_skor=100.0000%
+[PASSED] Cek 5 (Reprodusibilitas KN-02): f1_run1=0.784524 == f1_run2=0.784524, prediksi & JSON pohon 100% identik
+[PASSED] Cek 6 (Larangan Pustaka ML): 6 berkas .py bebas pustaka ML
+
+STATUS AKHIR: ALL TESTS PASSED

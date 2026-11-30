@@ -1,0 +1,18 @@
+{
+  "S1": {
+    "num_features": 40,
+    "max_depth": 10,
+    "n_estimators": 30,
+    "max_features": 6,
+    "mean_cv_macro_f1": 0.9600681405177156
+  },
+  "S2": {
+    "num_features": 42,
+    "max_depth": 10,
+    "n_estimators": 30,
+    "max_features": 6,
+    "mean_cv_macro_f1": 0.9604394843181044
+  },
+  "selected_scenario": "S2",
+  "selected_num_features": 42
+}
