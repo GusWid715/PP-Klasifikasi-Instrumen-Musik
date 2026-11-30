@@ -96,7 +96,7 @@ if st.session_state.page == 1:
     if uploaded_file is not None:
         audio_bytes = uploaded_file.getvalue()
         filename = uploaded_file.name
-        st.write(f"**Nama berkas:** {filename} ({format_size_kb(len(audio_bytes))})")
+        st.write(f"**Nama berkas:** `{filename}` ({format_size_kb(len(audio_bytes))})")
 
         is_valid, message = validate_audio(audio_bytes, filename)
         if not is_valid:

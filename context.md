@@ -24,7 +24,7 @@ Dokumen ini adalah sumber kebenaran tunggal (Single Source of Truth) yang disela
    - Jangan merombak tata letak visual/UI utama yang sudah ada pada `app.py`; hubungkan logika validasi, ekstraksi fitur, dan inferensi dari `src/` serta pembacaan `model.json`.
 
 4. **Versi Pustaka (`requirements.txt`):**
-   - Gunakan `numpy>=1.22.0` (mendukung parameter `method='linear'` pada `np.percentile`), `scipy>=1.8.0`, `librosa>=0.10.0`, `soundfile>=0.12.0`, `pandas>=1.4.0`, `streamlit>=1.20.0`, `altair>=5.0.0`, `matplotlib>=3.5.0`.
+   - Gunakan `numpy>=1.22.0` (mendukung parameter `method='linear'` pada `np.percentile`), `scipy>=1.8.0`, `librosa>=0.10.0`, `soundfile>=0.12.0`, `pandas>=1.4.0`, `streamlit>=1.50.0`, `altair>=5.0.0`, `matplotlib>=3.5.0`.
 
 ---
 
