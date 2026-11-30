@@ -1,0 +1,24 @@
+=== VERIFIKASI TAHAP 5: train.py & Data/extracted_features.csv ===
+[PASS] Skema kolom valid: 46 kolom sesuai urutan baku
+[PASS] Seluruh 42 kolom fitur numerik bebas NaN dan Inf
+[PASS] Tidak ada duplikasi pasangan (split, filename)
+[PASS] Distribusi train (n=2628): {'Drum': 700, 'Guitar': 700, 'Piano': 528, 'Violin': 700}
+[PASS] Distribusi test  (n=80) : {'Drum': 20, 'Guitar': 20, 'Piano': 20, 'Violin': 20}
+[PASS] Audit rekonsiliasi: konflik=700, loop-16247.wav -> Drum (0), 20 Sound_Guiatr -> Guitar (1)
+       Berkas tak terdaftar di Metadata_Train.csv: 700 berkas -> dipetakan ke Violin (3)
+       5 contoh pertama berkas tak terdaftar: ['0_emil-telmanyi_bwv1001.wav', '0_emil-telmanyi_bwv1002.wav', '0_emil-telmanyi_bwv1003.wav', '0_emil-telmanyi_bwv1004.wav', '0_emil-telmanyi_bwv1005.wav']
+[PASS] Pemuatan ulang cache (force=False): 0.0105 detik (< 1 detik), shape & nilai 100% identik
+[PASS] Cek statis train.py bebas impor sklearn
+
+--- Ringkasan Waktu & Statistik Fitur ---
+Total waktu ekstraksi penuh (2.708 berkas): 191.52 detik
+Ukuran berkas cache CSV                   : 2,328,658 bytes
+  mfcc_mean_0  -> min=-134.969635, max=-21.825701, mean=-54.672024
+  mfcc_std_0   -> min=1.650769, max=55.707211, mean=14.530269
+  rms_mean     -> min=0.000005, max=0.389440, mean=0.046405
+  rms_std      -> min=0.000008, max=0.193337, mean=0.037309
+
+--- Isi results/skipped_files.txt ---
+Tidak ada berkas yang dilewati (0 gagal).
+
+STATUS AKHIR: ALL TESTS PASSED
