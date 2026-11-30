@@ -1,113 +1,133 @@
-# Klasifikasi Instrumen Musik Menggunakan Random Forest Mandiri
+# Klasifikasi Instrumen Musik Menggunakan Random Forest
 
-## Ringkasan Proyek
+Repositori ini memuat implementasi sistem klasifikasi 4 instrumen musik (`Drum`, `Guitar`, `Piano`, dan `Violin`) otomatis berbasis pemrosesan sinyal audio dan *Machine Learning* pada *Musical Instruments Sound Dataset*. Seluruh algoritma klasifikasi (*Random Forest* berbasis *Entropy* dan *Information Gain*), prosedur *Stratified 5-Fold Cross Validation*, serta perhitungan metrik evaluasi dibangun secara mandiri (*from scratch*) menggunakan `NumPy` dan pustaka standar Python tanpa pustaka pembelajaran mesin eksternal (`scikit-learn`, `tensorflow`, `pytorch`, atau `xgboost`).
 
-Proyek ini merupakan implementasi sistem klasifikasi 4 kelas instrumen musik (`Drum`, `Guitar`, `Piano`, dan `Violin`) dari rekaman audio berformat WAV. Seluruh algoritma inti pembelajaran mesin (Random Forest berbasis kriteria Entropy, pembagian *Stratified 5-Fold Cross-Validation*, dan perhitungan metrik evaluasi) dibangun secara mandiri hanya menggunakan `numpy` dan pustaka standar Python tanpa memakai `scikit-learn` atau pustaka pembelajaran mesin lainnya.
+- **Aplikasi Web Aktif (Streamlit Community Cloud):** [https://pp-klasifikasi-instrumen-musik-kelompok3.streamlit.app/](https://pp-klasifikasi-instrumen-musik-kelompok3.streamlit.app/)
+- **Spesifikasi Teknis Lengkap:** [context.md](context.md)
 
-Evaluasi dilakukan dengan membandingkan dua skenario fitur akustik:
-- **S1 (40 fitur):** 20 rata-rata MFCC dan 20 simpangan baku MFCC.
-- **S2 (42 fitur):** 40 fitur MFCC ditambah 2 fitur energi RMS linier (rata-rata dan simpangan baku).
-
-Model terpilih diekspor ke satu berkas statis `model.json` dan dijalankan melalui aplikasi antarmuka web berbasis Streamlit (`app.py`) dengan pemrosesan audio sepenuhnya di memori (`io.BytesIO`).
+Proyek ini disusun untuk memenuhi tugas *Project Team Based* mata kuliah Pengenalan Pola, Program Studi Informatika, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Udayana (2026).
 
 ---
 
-## Struktur Direktori
+## Tim Penyusun (Kelompok 3)
+**Mata Kuliah:** Pengenalan Pola
 
-```text
-program/
-├── context.md                          # Spesifikasi sistem dan aturan proyek
-├── README.md                           # Dokumentasi proyek
-├── requirements.txt                    # Daftar dependensi Python
-├── .gitignore                          # Aturan pengecualian Git
-├── train.py                            # Pipeline pelatihan offline, evaluasi, plot, dan verifikasi
-├── app.py                              # Aplikasi web Streamlit untuk inferensi online
-├── model.json                          # Artefak statis model Random Forest terpilih (S2, 30 pohon)
-├── src/
-│   ├── __init__.py
-│   ├── features.py                     # Validasi 4 tahap, prapemrosesan audio, dan ekstraksi 42 fitur
-│   ├── model_rf.py                     # Implementasi mandiri RandomForest iteratif berbasis deque
-│   └── metrics.py                      # Implementasi mandiri Stratified 5-Fold CV dan metrik evaluasi
-├── Data/
-│   ├── Train_submission/
-│   │   └── Train_submission/           # 2.628 berkas .wav data latih (tidak dilacak Git)
-│   ├── Test_submission/
-│   │   └── Test_submission/            # 80 berkas .wav data uji (tidak dilacak Git)
-│   ├── Metadata_Train.csv              # Metadata bawaan data latih (tidak dilacak Git)
-│   ├── Metadata_Test.csv               # Metadata bawaan data uji (tidak dilacak Git)
-│   └── extracted_features.csv          # Cache 42 fitur akustik untuk 2.628 latih + 80 uji
-└── results/
-    ├── cv_tuning_results.csv           # Hasil Grid Search Stratified 5-Fold CV (12 kombinasi)
-    ├── best_hyperparameters.json       # Hyperparameter terbaik S1 dan S2 serta skenario terpilih
-    ├── test_evaluation_summary.csv     # Ringkasan evaluasi 80 data uji untuk S1 dan S2
-    ├── confusion_matrices.json         # Matriks konfusi 4x4 untuk S1 dan S2
-    ├── per_class_metrics.csv           # Precision, Recall, dan F1-Score tiap kelas (S1 dan S2)
-    ├── skipped_files.txt               # Catatan berkas audio yang gagal diekstraksi (0 gagal)
-    ├── cm_S1.png                       # Heatmap Confusion Matrix S1 (300 DPI)
-    ├── cm_S2.png                       # Heatmap Confusion Matrix S2 (300 DPI)
-    ├── macro_metrics_comparison.png    # Grafik perbandingan metrik makro S1 vs S2 (300 DPI)
-    └── per_class_metrics_comparison.png # Grafik perbandingan metrik per kelas S1 vs S2 (300 DPI)
-```
+**Dosen Pengampu:** Luh Arida Ayu Rahning Putri, S.Kom., M.Cs.
+
+| Nama Mahasiswa | NIM |
+| :--- | :---: |
+| Gede Nicholas Tejasukmana Putra | 2308561074 |
+| Ida Bagus Gede Widiastana Bawaskara | 2308561097 |
+| Maria Dorteah Rumpumbo | 2308561143 |
 
 ---
 
-## Dataset dan Rekonsiliasi Metadata
+## Spesifikasi Utama & Kepatuhan Batasan
 
-Dataset menggunakan pembagian bawaan *Musical Instruments Sound Dataset* yang terdiri atas **2.628 berkas latih** dan **80 berkas uji** (20 berkas per kelas). Data uji tidak pernah dilibatkan dalam validasi silang maupun pemilihan hyperparameter.
+1. **Dataset *Musical Instruments Sound Dataset* & Rekonsiliasi Metadata:**
+   - Dataset bawaan terdiri atas **2.628 berkas latih** (`700 Drum`, `700 Guitar`, `528 Piano`, `700 Violin`) dan **80 berkas uji** (tepat 20 sampel per kelas). Seluruh **2.708 berkas audio `.wav` valid** berhasil diekstraksi ke [Data/extracted_features.csv](Data/extracted_features.csv) dengan **0 berkas gagal** ([results/skipped_files.txt](results/skipped_files.txt)).
+   - Rekonsiliasi deterministik metadata pada [train.py](train.py): `Data/Metadata_Train.csv` (2.629 baris) memuat 700 konflik label `Sound_Drum`/`Sound_Violin` serta 1 konflik tambahan pada `loop-16247.wav` (`Sound_Piano`), sementara 700 berkas biola aktual pada folder latih tidak tercatat di CSV. Baris konflik non-`Sound_Drum` dihapus (mempertahankan label `Drum`) dan 700 berkas tak terdaftar dipetakan ke `Violin` sehingga tepat berjumlah 2.628 berkas unik. Pada `Data/Metadata_Test.csv`, salah ketik `Sound_Guiatr` (20 berkas) dinormalisasi menjadi `Guitar`.
+   - Data uji (80 berkas) terisolasi sepenuhnya dan tidak pernah dilibatkan dalam validasi silang maupun pemilihan hyperparameter.
 
-Urutan baku indeks kelas yang dikunci untuk pemecahan seri (*tie-break*) adalah `["Drum", "Guitar", "Piano", "Violin"]` (indeks `0` sampai `3`). Berdasarkan inspeksi metadata bawaan, diterapkan langkah rekonsiliasi deterministik berikut pada `train.py`:
-1. **`Data/Metadata_Train.csv`:** Berkas asli memuat 2.629 baris dengan 700 nama berkas `Sound_Drum` yang tercatat ganda sebagai `Sound_Violin`, serta 1 konflik tambahan pada `loop-16247.wav` yang juga tercatat sebagai `Sound_Piano`. Di sisi lain, terdapat 700 berkas biola aktual pada folder `Data/Train_submission/Train_submission/` yang tidak tercantum di CSV. Baris konflik non-`Sound_Drum` dihapus (mempertahankan label `Drum`) dan 700 berkas yang tidak terdaftar di CSV dipetakan ke kelas `Violin`, sehingga menghasilkan tepat **2.628 berkas unik** (`700 Drum`, `700 Guitar`, `528 Piano`, `700 Violin`).
-2. **`Data/Metadata_Test.csv`:** Seluruh 80 nama berkas cocok 100% dengan folder `Data/Test_submission/Test_submission/`. Salah ketik label `Sound_Guiatr` (20 berkas) dinormalisasi menjadi `Guitar` (indeks `1`).
+2. **Prapemrosesan & Ekstraksi 42 Fitur Akustik (`22.050 Hz`, Mono, Durasi Utuh):**
+   - **Prapemrosesan Seragam ([src/features.py](src/features.py)):** Pembacaan sinyal utuh pada rentang float `-1,0` sampai `1,0`, konversi ke `mono` melalui rerata antarsaluran, dan *resampling* ke `22.050 Hz` tanpa pemotongan durasi maupun segmentasi.
+   - **Jalur 1: MFCC (40 fitur):** *Pre-emphasis* `0,97`, panjang *frame* 25 ms (`551` sampel), pergeseran 10 ms (`220` sampel), *Hamming window*, FFT `1.024` titik (`center=False`), 40 *Mel-filterbank* (`0` sampai `11.025 Hz`, `htk=False`, `power=1.0`), logaritma natural, dan DCT Tipe-II ortonormal 20 koefisien yang dirangkum menjadi 20 *mean* dan 20 *std* (`ddof=0`).
+   - **Jalur 2: RMS (2 fitur):** Dihitung langsung pada sinyal hasil prapemrosesan tanpa *pre-emphasis* (`frame_length=551`, `hop_length=220`, `center=False`) dalam skala linier tanpa konversi dBFS, lalu dirangkum menjadi *mean* dan *std* (`ddof=0`).
+
+3. **Algoritma Klasifikasi & Evaluasi Mandiri Tanpa `scikit-learn`:**
+   - **`RandomForest` ([src/model_rf.py](src/model_rf.py)):** *Bootstrap sampling*, pembangunan pohon dan inferensi secara iteratif penuh berbasis `collections.deque` (tanpa rekursi), kriteria *Entropy* dan *Information Gain*, `max_features = 6`, 10 kandidat ambang berbasis persentil (`method='linear'`), seed deterministik per pohon (`random_seed + t * 10007`), fitur skala asli tanpa standarisasi, serta pemecah seri (*tie-break*) otomatis ke indeks kelas terkecil pada urutan baku `["Drum", "Guitar", "Piano", "Violin"]`.
+   - **Validasi Silang & Metrik Evaluasi ([src/metrics.py](src/metrics.py)):** Implementasi mandiri *Stratified 5-Fold Cross Validation* (`random_seed = 42`), *Confusion Matrix* 4x4, *Accuracy*, *Precision*, *Recall*, *F1-Score* per kelas, dan rata-rata makro.
+
+4. **Penyimpanan Statis & Pemrosesan Memori:**
+   - Tidak menggunakan basis data; komponen operasional model terpilih (`num_features`, `instrument_labels`, `rf_trees`) diekspor ke berkas statis [model.json](model.json).
+   - Pada aplikasi inferensi ([app.py](app.py)), berkas audio yang diunggah pengguna dibaca langsung dari memori (`bytes` / `io.BytesIO`) tanpa disimpan permanen ke disk.
+
+5. **Validasi Berkas Unggahan Berjenjang (4 Tahap):**
+   - Cek 1: Validasi ekstensi `.wav`, ukuran `> 0 byte`, keterbacaan header format `WAV`, dan `samplerate > 0`.
+   - Cek 2: Validasi jumlah sampel pada header `> 0` (`info.frames > 0`).
+   - Cek 3: Validasi durasi aktual langsung dari header pada rentang `1,0` sampai `130,0` detik tanpa memuat sinyal utuh terlebih dahulu.
+   - Cek 4: Deteksi audio senyap pada sinyal asli skala float `-1,0` sampai `1,0` dengan syarat amplitudo puncak mutlak `>= 0,001`.
+   - Pada pengujian lokal terhadap 5 berkas uji nyata termasuk klip terpanjang `110,23 detik` ([results/tahap7_app_check.txt](results/tahap7_app_check.txt)), waktu respons inferensi tercatat `0,027` sampai `0,343 detik` (dan `3,240 detik` pada panggilan *warmup* pertama), seluruhnya memenuhi batas `< 10 detik` pada KN-01.
 
 ---
 
-## Metodologi Ringkas
+## Ringkasan Hasil Eksperimen (S1 dan S2)
 
-1. **Validasi 4 Tahap (`src/features.py`):** Diterapkan berurutan langsung pada buffer memori `io.BytesIO` tanpa menulis audio unggahan ke disk:
-   - Cek 1: Ekstensi `.wav`, ukuran > 0 byte, header terbaca sebagai WAV dengan `samplerate > 0`.
-   - Cek 2: Jumlah sampel pada header > 0 (`info.frames > 0`).
-   - Cek 3: Durasi dari header berada pada rentang `1,0` sampai `130,0` detik.
-   - Cek 4: Amplitudo puncak mutlak sinyal asli (skala float `-1,0` sampai `1,0`) `>= 0,001` (tidak senyap).
-2. **Prapemrosesan Seragam:** Pembacaan sinyal utuh dalam `float32`, konversi ke `mono` melalui rerata antarsaluran, dan *resampling* ke `22.050 Hz` tanpa pemotongan maupun segmentasi.
-3. **Ekstraksi 42 Fitur Akustik:**
-   - **Jalur 1 (40 fitur MFCC):** *Pre-emphasis* (`alpha = 0,97`), panjang frame `25 ms` (`551` sampel), pergeseran `10 ms` (`220` sampel), jendela `hamming`, `center = False`, `n_fft = 1024`, `40` filter Mel (`0` sampai `11.025 Hz`, `htk = False`, `power = 1.0`), logaritma, DCT Tipe-II (20 koefisien), lalu agregasi rata-rata dan simpangan baku (`ddof = 0`).
-   - **Jalur 2 (2 fitur RMS):** Dihitung langsung pada sinyal hasil prapemrosesan tanpa *pre-emphasis* (`frame_length = 551`, `hop_length = 220`, `center = False`) dalam skala linier tanpa konversi dBFS, lalu diagregasi menjadi rata-rata dan simpangan baku (`ddof = 0`).
-4. **Random Forest Mandiri (`src/model_rf.py`):** Pelatihan dan inferensi bersifat iteratif penuh berbasis `collections.deque` (tanpa rekursi), dengan *bootstrap sampling*, `max_features = 6`, 10 kandidat ambang persentil linier per fitur, kriteria *Information Gain* berbasis *Entropy*, seed deterministik per pohon (`random_seed + t * 10007`), dan aturan pemecahan seri memilih indeks kelas terkecil.
-5. **Grid Search & Validasi Silang (`src/metrics.py`, `train.py`):** *Stratified 5-Fold CV* (`random_seed = 42`) dibentuk satu kali untuk menguji 6 kombinasi (`max_depth` dalam `[5, 10]` dan `n_estimators` dalam `[10, 20, 30]`) pada S1 dan S2, diikuti pelatihan ulang pada 2.628 data latih dan evaluasi akhir pada 80 data uji.
+Evaluasi dilakukan menggunakan *Grid Search* (6 kombinasi: `max_depth` dalam `[5, 10]` dan `n_estimators` dalam `[10, 20, 30]`) dengan *Stratified 5-Fold Cross Validation* pada 2.628 data latih, dilanjutkan pelatihan ulang kombinasi terbaik dan pengujian pada 80 data uji ([results/test_evaluation_summary.csv](results/test_evaluation_summary.csv)).
 
----
-
-## Ringkasan Hasil Eksperimen
-
-### Perbandingan S1 dan S2 pada 80 Data Uji
-
-| Skenario | Jumlah Fitur | `max_depth` Terbaik | `n_estimators` Terbaik | CV Macro F1 (5-Fold) | Test Accuracy | Test Macro Precision | Test Macro Recall | Test Macro F1 | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **S1** | 40 (MFCC) | 10 | 30 | 0,9601 | 0,7750 | 0,7737 | 0,7750 | 0,7693 | Pembanding |
-| **S2** | 42 (MFCC + RMS) | 10 | 30 | 0,9604 | 0,7875 | 0,7875 | 0,7875 | 0,7845 | **Terpilih** |
+| Skenario | Model | Fitur | Parameter Terbaik (5-Fold CV) | CV Macro F1 | Test Accuracy | Test Macro Precision | Test Macro Recall | Test Macro F1 | Status |
+| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **S1** | Random Forest | 40 (MFCC) | `max_depth=10, n_estimators=30` | 0,9601 | 77,50% | 77,37% | 77,50% | 76,93% | Pembanding |
+| **S2** | **Random Forest** | **42 (MFCC + RMS)** | **`max_depth=10, n_estimators=30`** | **0,9604** | **78,75%** | **78,75%** | **78,75%** | **78,45%** | **Model Terpilih** |
 
 ### Metrik Per Kelas pada 80 Data Uji (20 Berkas per Kelas)
 
 | Skenario | Kelas | TP | FP | FN | Precision | Recall | F1-Score |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| S1 | Drum | 17 | 2 | 3 | 0,8947 | 0,8500 | 0,8718 |
-| S1 | Guitar | 12 | 4 | 8 | 0,7500 | 0,6000 | 0,6667 |
-| S1 | Piano | 13 | 7 | 7 | 0,6500 | 0,6500 | 0,6500 |
-| S1 | Violin | 20 | 5 | 0 | 0,8000 | 1,0000 | 0,8889 |
-| S2 | Drum | 18 | 2 | 2 | 0,9000 | 0,9000 | 0,9000 |
-| S2 | Guitar | 12 | 4 | 8 | 0,7500 | 0,6000 | 0,6667 |
-| S2 | Piano | 13 | 9 | 7 | 0,5909 | 0,6500 | 0,6190 |
-| S2 | Violin | 20 | 2 | 0 | 0,9091 | 1,0000 | 0,9524 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| S1 | Drum | 17 | 2 | 3 | 89,47% | 85,00% | 87,18% |
+| S1 | Guitar | 12 | 4 | 8 | 75,00% | 60,00% | 66,67% |
+| S1 | Piano | 13 | 7 | 7 | 65,00% | 65,00% | 65,00% |
+| S1 | Violin | 20 | 5 | 0 | 80,00% | 100,00% | 88,89% |
+| S2 | Drum | 18 | 2 | 2 | 90,00% | 90,00% | 90,00% |
+| S2 | Guitar | 12 | 4 | 8 | 75,00% | 60,00% | 66,67% |
+| S2 | Piano | 13 | 9 | 7 | 59,09% | 65,00% | 61,90% |
+| S2 | Violin | 20 | 2 | 0 | 90,91% | 100,00% | 95,24% |
 
-**Catatan objektif hasil eksperimen:**
-- Berdasarkan aturan seleksi (`Macro F1 S2 > Macro F1 S1`), **S2 (42 fitur)** ditetapkan sebagai model terpilih (`0,7845` dibanding `0,7693`). Meskipun demikian, peningkatan S2 atas S1 bersifat marjinal karena hanya selisih **1 berkas benar** pada 80 data uji (63/80 pada S2 dibanding 62/80 pada S1), dengan perbaikan terutama pada kelas `Drum` dan `Violin` sementara *precision* `Piano` sedikit menurun.
-- Terdapat selisih performa yang cukup nyata antara validasi silang pada data latih (`CV Macro F1` sekitar `0,960`) dan evaluasi pada data uji (`Test Macro F1` `0,7693` untuk S1 dan `0,7845` untuk S2). Hal ini mengindikasikan perbedaan karakteristik rekaman antara partisi latih dan uji, terutama tumpang tindih akustik antara `Guitar` dan `Piano`.
+Model terpilih adalah **S2 (Random Forest, 42 fitur MFCC + RMS)** dengan `max_depth=10`, `n_estimators=30`, Accuracy uji `78,75%`, dan Macro F1 uji `78,45%`, yang diekspor ke [model.json](model.json) berukuran `931,79 KB`. Seluruh 6 pemeriksaan otomatis *Definition of Done* tercatat berstatus `PASSED` pada [results/tahap6_train_check.txt](results/tahap6_train_check.txt).
+
+### Catatan Analisis Objektif
+- **Pengaruh Penambahan 2 Fitur RMS (S1 ke S2):** Penambahan fitur energi RMS meningkatkan *Macro F1* uji sebesar **+1,52 poin persentase** (`76,93%` ke `78,45%`) dan *Accuracy* sebesar **+1,25 poin persentase** (`77,50%` ke `78,75%`). Peningkatan ini bersifat marjinal (selisih tepat 1 berkas benar: 63/80 pada S2 dibanding 62/80 pada S1), dengan peningkatan utama pada kelas `Drum` dan `Violin`, sedangkan *precision* kelas `Piano` sedikit menurun.
+- **Kesenjangan Performa CV dan Data Uji:** Rata-rata *Macro F1* 5-Fold CV pada kedua skenario mencapai sekitar `0,960`, sedangkan pada 80 data uji berada pada kisaran `0,769` sampai `0,785`. Selisih ini mengindikasikan perbedaan karakteristik akustik antara rekaman latih dan uji, terutama tumpang tindih kesalahan klasifikasi antara kelas `Guitar` dan `Piano`.
+- **Konsistensi Kelas `Violin`:** Pada kedua skenario, seluruh 20 berkas uji `Violin` terklasifikasi benar (`Recall = 100,00%`), dengan *F1-Score* tertinggi pada S2 sebesar `95,24%`.
+
+Artefak evaluasi lengkap tersedia di folder `results/`, termasuk [results/cv_tuning_results.csv](results/cv_tuning_results.csv), [results/best_hyperparameters.json](results/best_hyperparameters.json), [results/per_class_metrics.csv](results/per_class_metrics.csv), [results/confusion_matrices.json](results/confusion_matrices.json), serta 4 visualisasi 300 DPI ([results/cm_S1.png](results/cm_S1.png), [results/cm_S2.png](results/cm_S2.png), [results/macro_metrics_comparison.png](results/macro_metrics_comparison.png), dan [results/per_class_metrics_comparison.png](results/per_class_metrics_comparison.png)).
 
 ---
 
-## Cara Instalasi dan Menjalankan Proyek (Windows PowerShell)
+## Struktur Direktori Proyek
 
-### 1. Menyiapkan Virtual Environment dan Dependensi
+```text
+program/
+├── context.md                              # Spesifikasi teknis dan acuan sistem
+├── README.md                               # Dokumentasi repositori
+├── .gitignore                              # Pengecualian env lokal dan audio mentah
+├── requirements.txt                        # Daftar dependensi pustaka Python
+├── Data/
+│   ├── .gitkeep
+│   ├── extracted_features.csv              # Cache 42 fitur akustik dari 2.708 berkas valid
+│   ├── Metadata_Train.csv                  # Metadata data latih (lokal, diabaikan Git)
+│   ├── Metadata_Test.csv                   # Metadata data uji (lokal, diabaikan Git)
+│   ├── Train_submission/Train_submission/  # 2.628 berkas .wav latih (lokal, diabaikan Git)
+│   └── Test_submission/Test_submission/    # 80 berkas .wav uji (lokal, diabaikan Git)
+├── src/
+│   ├── __init__.py
+│   ├── features.py                         # Validasi 4 tahap, prapemrosesan, & ekstraksi 42 fitur
+│   ├── metrics.py                          # Stratified 5-Fold CV & metrik evaluasi mandiri
+│   └── model_rf.py                         # Implementasi mandiri RandomForest iteratif
+├── results/
+│   ├── .gitkeep
+│   ├── skipped_files.txt                   # Log berkas dataset yang dilewati (0 gagal)
+│   ├── cv_tuning_results.csv               # Hasil Grid Search 5-Fold CV (12 kombinasi)
+│   ├── best_hyperparameters.json           # Hyperparameter terbaik S1/S2 & skenario terpilih
+│   ├── test_evaluation_summary.csv         # Ringkasan evaluasi S1-S2 pada 80 data uji
+│   ├── per_class_metrics.csv               # Precision, Recall, dan F1 per instrumen (8 baris)
+│   ├── confusion_matrices.json             # Matriks 4x4 untuk skenario S1 dan S2
+│   ├── cm_S1.png                           # Heatmap Confusion Matrix S1 (300 DPI)
+│   ├── cm_S2.png                           # Heatmap Confusion Matrix S2 (300 DPI)
+│   ├── macro_metrics_comparison.png        # Grafik perbandingan metrik makro S1 vs S2 (300 DPI)
+│   ├── per_class_metrics_comparison.png    # Grafik perbandingan metrik per kelas (300 DPI)
+│   └── tahap2_features_check.txt ... tahap8_final_check.txt  # Log verifikasi tiap tahap
+├── train.py                                # Skrip ekstraksi, pelatihan S1-S2, plot, & ekspor model.json
+├── app.py                                  # Aplikasi web Streamlit untuk inferensi online
+└── model.json                              # Parameter model terpilih (S2, Random Forest, 931,79 KB)
+```
+
+---
+
+## Panduan Menjalankan Secara Lokal
+
+### 1. Membuat Virtual Environment & Memasang Dependensi
+Pastikan Python 3.10+ telah terpasang, lalu buat virtual environment bernama `pola` dan pasang pustaka dari [requirements.txt](requirements.txt):
 
 ```powershell
 python -m venv pola
@@ -115,38 +135,36 @@ pola\Scripts\python.exe -m pip install --upgrade pip
 pola\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Catatan: `librosa` menyertakan `scikit-learn` sebagai dependensi transitif bawaan. Karena modul ekstraksi fitur di proyek ini tidak menggunakan `scikit-learn`, paket transitif tersebut dapat dicopot tanpa mengganggu fungsi `librosa` yang dipakai:
+Catatan: `librosa` membawa `scikit-learn` sebagai dependensi transitif bawaan. Karena seluruh pipeline di proyek ini tidak menggunakan `scikit-learn`, paket transitif tersebut dapat dicopot tanpa mengganggu ekstraksi MFCC/RMS:
 
 ```powershell
 pola\Scripts\python.exe -m pip uninstall -y scikit-learn
 ```
 
-### 2. Menjalankan Pelatihan, Evaluasi, dan Pembuatan Grafik
-
-```powershell
-# Menjalankan pipeline pelatihan penuh, evaluasi 80 data uji, ekspor model.json, dan 6 cek otomatis
-pola\Scripts\python.exe train.py
-
-# Membuat ulang 4 gambar grafik evaluasi dari artefak results/ yang sudah ada tanpa melatih ulang
-pola\Scripts\python.exe train.py --plots-only
-```
-
-### 3. Menjalankan Aplikasi Web Inferensi (Streamlit)
+### 2. Menjalankan Aplikasi Inferensi Secara Langsung
+Berkas [model.json](model.json) sudah tersedia di repositori, sehingga aplikasi web dapat langsung dijalankan tanpa pelatihan ulang:
 
 ```powershell
 pola\Scripts\python.exe -m streamlit run app.py
 ```
 
+### 3. Menjalankan Pelatihan Ulang Model (*Offline*) & Pembuatan Grafik
+- **Menjalankan pelatihan ulang S1/S2, evaluasi 80 data uji, ekspor `model.json`, pembuatan grafik, dan 6 cek otomatis menggunakan cache [Data/extracted_features.csv](Data/extracted_features.csv):**
+  ```powershell
+  pola\Scripts\python.exe train.py
+  ```
+- **Membuat ulang 4 gambar grafik evaluasi di `results/` tanpa melatih ulang model:**
+  ```powershell
+  pola\Scripts\python.exe train.py --plots-only
+  ```
+  > **Catatan Dataset:** Berkas audio mentah pada `Data/Train_submission/`, `Data/Test_submission/`, serta `Data/Metadata_Train.csv` dan `Data/Metadata_Test.csv` tidak diunggah ke GitHub karena ukurannya besar dan dikecualikan melalui [.gitignore](.gitignore). Jika ingin mengekstraksi fitur ulang dari audio mentah, letakkan kembali struktur dataset bawaan tersebut di dalam folder `Data/` lalu hapus `Data/extracted_features.csv` sebelum menjalankan `train.py`.
+
 ---
 
-## Daftar Artefak Keluaran
+## Ringkasan Deployment
 
-- **`model.json`:** Berkas statis operasional model Random Forest terpilih yang hanya menyimpan 3 kunci (`num_features`, `instrument_labels`, dan `rf_trees`) untuk dibaca oleh `app.py`.
-- **`Data/extracted_features.csv`:** Cache 42 fitur akustik untuk 2.628 berkas latih dan 80 berkas uji (46 kolom total) agar pelatihan ulang tidak perlu mengekstraksi audio dari awal.
-- **`results/cv_tuning_results.csv`:** Skor F1 tiap lipatan (fold 1 sampai 5), rata-rata, dan simpangan baku untuk 12 kombinasi Grid Search (S1 dan S2).
-- **`results/best_hyperparameters.json`:** Rangkuman hyperparameter terbaik S1 dan S2 beserta skenario dan jumlah fitur terpilih.
-- **`results/test_evaluation_summary.csv`:** Tabel perbandingan akurasi dan metrik makro S1 vs S2 pada 80 data uji.
-- **`results/confusion_matrices.json`:** Matriks konfusi 4x4 S1 dan S2 dalam format JSON.
-- **`results/per_class_metrics.csv`:** Rincian `TP`, `FP`, `FN`, `support`, `precision`, `recall`, dan `f1` per kelas untuk S1 dan S2.
-- **`results/skipped_files.txt`:** Log berkas audio yang gagal diekstraksi (berisi `0 gagal`).
-- **`results/cm_S1.png`, `results/cm_S2.png`, `results/macro_metrics_comparison.png`, `results/per_class_metrics_comparison.png`:** Empat grafik evaluasi beresolusi 300 DPI berlatar putih untuk keperluan dokumentasi laporan.
+Aplikasi web dideploy menggunakan **Streamlit Community Cloud** yang terhubung langsung ke repositori GitHub proyek ini:
+- **Entry Point:** [app.py](app.py)
+- **Dependensi:** [requirements.txt](requirements.txt)
+- **Model Inferensi Statis:** [model.json](model.json) (dimuat satu kali menggunakan `@st.cache_resource` pada `load_rf_model("model.json")`).
+- **Tautan Akses Daring:** [https://pp-klasifikasi-instrumen-musik-kelompok3.streamlit.app/](https://pp-klasifikasi-instrumen-musik-kelompok3.streamlit.app/)
