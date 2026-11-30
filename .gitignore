@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .streamlit/secrets.toml
-dataset/
-Data/Train/
-Data/Test/
 *.zip
+Data/*
+!Data/.gitkeep
+!Data/extracted_features.csv
