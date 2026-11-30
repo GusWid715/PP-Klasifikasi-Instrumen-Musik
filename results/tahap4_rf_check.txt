@@ -1,0 +1,14 @@
+=== VERIFIKASI TAHAP 4: src/model_rf.py ===
+[PASS] (a) Latih sintetis (n=200, d=42): n_trees=10, max_depth_aktual=5 (<=5), train_acc=1.0000 (>=0.85)
+[PASS] (b) Tie-break daun (seed=6, counts=[0,2,2,0] -> label 1) & ansambel (kelas 3 vs 1 -> pred=1, scores=[0.0, 50.0, 0.0, 50.0])
+[PASS] (c) Round-trip JSON valid: kunci=['instrument_labels', 'num_features', 'rf_trees'], prediksi & proba 100% identik, sum_scores=100.0000%
+[PASS] (d) Reprodusibilitas KN-02: seed=42 identik 100% (JSON sama persis), seed=99 berbeda
+
+--- (e) Uji Kecepatan Skala Realistis (1 Fold Terberat) ---
+Fit (n=2102, d=42, n_estimators=30, max_depth=10): 8.404 detik
+Predict (n_val=526)                              : 0.0291 detik
+Estimasi Grid Search Tahap 6 (60 model CV)       : ~210.1 detik (batas atas ~336.1 detik)
+
+[PASS] (f) Cek statis src/model_rf.py bebas sklearn dan bebas rekursi
+
+STATUS AKHIR: ALL TESTS PASSED
