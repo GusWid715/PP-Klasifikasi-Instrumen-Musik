@@ -1,0 +1,35 @@
+=== VERIFIKASI TAHAP 3: src/metrics.py ===
+
+--- (a) Sebaran 5-Fold Stratified CV (n=2.628, seed=42) ---
+Fold 1: train=2102, val=526 | val per kelas [Drum, Guitar, Piano, Violin] = [140, 140, 106, 140]
+Fold 2: train=2102, val=526 | val per kelas [Drum, Guitar, Piano, Violin] = [140, 140, 106, 140]
+Fold 3: train=2102, val=526 | val per kelas [Drum, Guitar, Piano, Violin] = [140, 140, 106, 140]
+Fold 4: train=2103, val=525 | val per kelas [Drum, Guitar, Piano, Violin] = [140, 140, 105, 140]
+Fold 5: train=2103, val=525 | val per kelas [Drum, Guitar, Piano, Violin] = [140, 140, 105, 140]
+[PASS] (a) Stratified 5-Fold CV valid, lengkap, saling lepas, berimbang, dan 100% deterministik
+
+--- (b) Uji Hitungan Manual 4 Kelas ---
+Confusion Matrix:
+[[3 1 0 0]
+ [0 1 2 0]
+ [1 0 2 0]
+ [0 1 0 1]]
+accuracy=0.583333 (eksak 7/12=0.583333)
+macro_precision=0.645833 (eksak 31/48=0.645833)
+macro_recall=0.562500 (eksak 9/16=0.562500)
+macro_f1=0.580357 (eksak 65/112=0.580357)
+  Kelas 0 (Drum): TP=3, FP=1, FN=1, support=4, P=0.750000, R=0.750000, F1=0.750000
+  Kelas 1 (Guitar): TP=1, FP=2, FN=2, support=3, P=0.333333, R=0.333333, F1=0.333333
+  Kelas 2 (Piano): TP=2, FP=2, FN=1, support=3, P=0.500000, R=0.666667, F1=0.571429
+  Kelas 3 (Violin): TP=1, FP=0, FN=1, support=2, P=1.000000, R=0.500000, F1=0.666667
+[PASS] (b) Seluruh metrik cocok dengan hitungan manual (atol=1e-12)
+
+--- (c) Uji Kasus Batas & Pembagian Nol ---
+Tanpa prediksi kelas 3: acc=0.625000, macro_P=0.541667, macro_R=0.625000, macro_F1=0.533333
+  Kelas 3 -> TP=0, FP=0, P=0.0, R=0.0, F1=0.0
+Prediksi sempurna     : acc=1.0, macro_F1=1.0
+Prediksi salah total  : acc=0.0, macro_F1=0.0
+[PASS] (c) Pembagian nol, kasus ekstrem, dan validasi ValueError lolos
+[PASS] (d) Cek statis src/metrics.py bebas impor sklearn
+
+STATUS AKHIR: ALL TESTS PASSED
