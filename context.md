@@ -8,8 +8,8 @@ Dokumen ini adalah sumber kebenaran tunggal (Single Source of Truth) yang disela
    - **DILARANG KERAS** mengimpor atau menggunakan `scikit-learn` (`sklearn`), `tensorflow`, `pytorch`, `xgboost`, atau pustaka pembelajaran mesin lainnya untuk bagian apa pun (termasuk Random Forest, Stratified 5-Fold CV, maupun metrik evaluasi).
    - Seluruh algoritma klasifikasi Random Forest, pembagian lipatan Stratified 5-Fold CV, dan perhitungan metrik evaluasi **WAJIB** diimplementasikan secara mandiri hanya menggunakan `numpy` dan pustaka standar Python (`collections`, `json`, `math`, dll.).
    - Pustaka `soundfile`, `librosa`, dan `scipy` **HANYA** diizinkan untuk pembacaan header/sinyal berkas audio, validasi audio, prapemrosesan sinyal, serta ekstraksi fitur akustik MFCC dan RMS sesuai parameter di dokumen ini.
-   - Pustaka `pandas` **HANYA** diizinkan untuk operasi I/O baca/tulis tabel CSV (`extracted_features.csv` dan hasil evaluasi di `results/`) serta struktur DataFrame untuk grafik batang Altair di `app.py`.
-   - Pustaka `matplotlib` **HANYA** diizinkan untuk pembuatan grafik evaluasi statis di `results/`.
+   - Pustaka `pandas` **HANYA** diizinkan untuk operasi I/O baca/tulis tabel CSV (`extracted_features.csv` dan hasil evaluasi di `results/`).
+   - Pustaka `matplotlib` **HANYA** diizinkan untuk pembuatan grafik evaluasi statis di `results/` serta grafik batang horizontal distribusi skor di `app.py`.
 
 2. **Batasan Penyimpanan:**
    - Sistem tidak menggunakan basis data relasional maupun server basis data.
@@ -24,7 +24,7 @@ Dokumen ini adalah sumber kebenaran tunggal (Single Source of Truth) yang disela
    - Jangan merombak tata letak visual/UI utama yang sudah ada pada `app.py`; hubungkan logika validasi, ekstraksi fitur, dan inferensi dari `src/` serta pembacaan `model.json`.
 
 4. **Versi Pustaka (`requirements.txt`):**
-   - Gunakan `numpy>=1.22.0` (mendukung parameter `method='linear'` pada `np.percentile`), `scipy>=1.8.0`, `librosa>=0.10.0`, `soundfile>=0.12.0`, `pandas>=1.4.0`, `streamlit>=1.50.0`, `altair>=5.0.0`, `matplotlib>=3.5.0`.
+   - Gunakan `numpy>=1.22.0` (mendukung parameter `method='linear'` pada `np.percentile`), `scipy>=1.8.0`, `librosa>=0.10.0`, `soundfile>=0.12.0`, `pandas>=1.4.0`, `streamlit>=1.30.0`, `matplotlib>=3.5.0`.
 
 ---
 
@@ -198,10 +198,10 @@ Sesuai rancangan DFD Level 1 dan Subbab 3.6.3, `model.json` hanya menyimpan komp
 
 ## 7. SPESIFIKASI ANTARMUKA STREAMLIT (`app.py`, Subbab 3.8)
 
-- Pertahankan desain 2 halaman bertema gelap (`page = 1` Pengunggahan Audio, `page = 2` Hasil Klasifikasi).
-- Muat `model.json` menggunakan `@st.cache_resource` agar tidak dibaca ulang setiap unggahan; tampilkan pesan galat yang aman jika `model.json` belum tersedia.
-- **Halaman 1:** Jalankan 4 pemeriksaan validasi dari `src/features.py` saat berkas diunggah. Tampilkan pesan penolakan spesifik jika gagal, atau kotak hijau `"Berkas valid dan siap diklasifikasi."` beserta nama berkas, ukuran (koma desimal), pemutar audio, dan tombol `Klasifikasi` jika valid.
-- **Halaman 2:** Saat tombol `Klasifikasi` ditekan, ukur waktu pemrosesan (`time.perf_counter()`, target `< 10 detik` sesuai KN-01), jalankan prapemrosesan, ekstraksi fitur sesuai `num_features` dari `model.json`, dan inferensi RF. Tampilkan `Instrumen Prediksi`, `Skor Keyakinan` (persen), grafik batang horizontal Altair `Distribusi Skor Instrumen` (4 kelas, label putih terang), panel `Detail proses` (Model: `Random Forest`, Jumlah fitur diekstraksi: `40 (MFCC 40)` atau `42 (MFCC 40 + RMS 2)`, Waktu proses dalam koma desimal), serta tombol `Klasifikasi Instrumen Baru`.
+- Pertahankan desain 2 halaman adaptif tema terang/gelap (`halaman = "Upload"` Pengunggahan Audio, `halaman = "Hasil"` Hasil Klasifikasi).
+- Muat `model.json` menggunakan `@st.cache_resource` berbasis path relatif portabel agar tidak dibaca ulang setiap unggahan; tampilkan pesan galat yang aman jika `model.json` belum tersedia.
+- **Halaman 1:** Jalankan 4 pemeriksaan validasi dari `src/features.py` saat berkas diunggah. Tampilkan nama berkas, ukuran (koma desimal), pemutar audio, dan kotak hijau `"Berkas valid dan siap diklasifikasi."` jika valid, atau pesan penolakan spesifik jika gagal. Tombol `Klasifikasi` selalu tampil dalam status nonaktif (`disabled`) bila berkas tidak valid dan menampilkan peringatan `st.warning` bila ditekan sebelum berkas diunggah.
+- **Halaman 2:** Saat tombol `Klasifikasi` ditekan pada berkas valid, jalankan pipeline inferensi di memori dengan pengukuran waktu (`time.perf_counter()`, target `< 10 detik` sesuai KN-01). Tampilkan `Instrumen Prediksi` dan `Skor Keyakinan` (`st.metric`), grafik batang horizontal `matplotlib` (`st.pyplot`) `Distribusi Skor Instrumen` (4 kelas, latar transparan adaptif tema), panel `Detail proses` (Model: `Random Forest`, Jumlah fitur diekstraksi: `40 (MFCC 40)` atau `42 (MFCC 40 + RMS 2)`, Waktu proses dalam koma desimal, Total distribusi skor), serta tombol `Klasifikasi Instrumen Baru`.
 
 ---
 
