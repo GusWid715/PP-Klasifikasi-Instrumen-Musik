@@ -47,7 +47,13 @@ Proyek ini disusun untuk memenuhi tugas *Project Team Based* mata kuliah Pengena
    - Cek 2: Validasi jumlah sampel pada header `> 0` (`info.frames > 0`).
    - Cek 3: Validasi durasi aktual langsung dari header pada rentang `1,0` sampai `130,0` detik tanpa memuat sinyal utuh terlebih dahulu.
    - Cek 4: Deteksi audio senyap pada sinyal asli skala float `-1,0` sampai `1,0` dengan syarat amplitudo puncak mutlak `>= 0,001`.
-   - Pada pengujian lokal terhadap 5 berkas uji nyata termasuk klip terpanjang `110,23 detik` ([results/tahap7_app_check.txt](results/tahap7_app_check.txt)), waktu respons inferensi tercatat `0,027` sampai `0,343 detik` (dan `3,240 detik` pada panggilan *warmup* pertama), seluruhnya memenuhi batas `< 10 detik` pada KN-01.
+   - Pada pengujian lokal terhadap 5 berkas uji nyata termasuk klip terpanjang `110,23 detik` ([results/tahap8_final_check.txt](results/tahap8_final_check.txt)), waktu respons inferensi tercatat `0,0194 detik` sampai `1,8369 detik` (dengan berkas uji terpanjang `110,23 detik` selesai dalam `0,2623 detik`), seluruhnya memenuhi batas `< 10 detik` pada KN-01.
+
+6. **Antarmuka Web Inferensi (`app.py`) & Peran Dependensi:**
+   - **Desain 2 Halaman Adaptif:** Mendukung tema terang maupun gelap dengan navigasi `halaman = "Upload"` dan `halaman = "Hasil"`, serta pemuatan [model.json](model.json) (3 kunci: `num_features`, `instrument_labels`, `rf_trees`) sekali melalui `@st.cache_resource` pada `load_trained_model` berbasis jalur relatif portabel (`BASE_DIR`/`MODEL_PATH`).
+   - **Halaman 1 (`Upload`):** Menampilkan info model aktif, info persyaratan dengan urutan baku dinamis `Drum, Guitar, Piano, Violin`, validasi 4 tahap langsung saat berkas diunggah (kotak hijau jika valid atau pesan penolakan spesifik jika gagal), serta tombol `Klasifikasi` yang selalu tampil (status `disabled` bila berkas tidak valid dan memunculkan `st.warning` bila ditekan sebelum ada berkas unggahan).
+   - **Halaman 2 (`Hasil`):** Menjalankan `run_inference_pipeline` di memori tanpa menulis berkas unggahan ke disk, menampilkan `Instrumen Prediksi` dan `Skor Keyakinan` (`st.metric`), grafik batang horizontal `matplotlib` (`st.pyplot`) berlatar transparan, panel `Detail proses` (Model, Jumlah fitur diekstraksi, Waktu proses, dan Total distribusi skor), serta tombol `Klasifikasi Instrumen Baru`.
+   - **Peran Pustaka ([requirements.txt](requirements.txt)):** `numpy>=1.22.0` untuk seluruh komputasi algoritma inti; `scipy>=1.8.0`, `librosa>=0.10.0`, dan `soundfile>=0.12.0` untuk validasi dan ekstraksi fitur audio; `pandas>=1.4.0` khusus operasi baca dan tulis berkas tabel CSV (`Data/extracted_features.csv` serta artefak evaluasi di `results/`); `matplotlib>=3.5.0` untuk pembuatan 4 gambar grafik evaluasi statis di `results/` serta grafik batang horizontal distribusi skor instrumen di `app.py`; serta `streamlit>=1.30.0` untuk antarmuka web (tanpa `scikit-learn` maupun pustaka ML eksternal lainnya).
 
 ---
 
@@ -166,5 +172,5 @@ pola\Scripts\python.exe -m streamlit run app.py
 Aplikasi web dideploy menggunakan **Streamlit Community Cloud** yang terhubung langsung ke repositori GitHub proyek ini:
 - **Entry Point:** [app.py](app.py)
 - **Dependensi:** [requirements.txt](requirements.txt)
-- **Model Inferensi Statis:** [model.json](model.json) (dimuat satu kali menggunakan `@st.cache_resource` pada `load_rf_model("model.json")`).
+- **Model Inferensi Statis:** [model.json](model.json) (dimuat satu kali menggunakan `@st.cache_resource` pada `load_trained_model` berbasis jalur relatif portabel `BASE_DIR`/`MODEL_PATH`).
 - **Tautan Akses Daring:** [https://pp-klasifikasi-instrumen-musik-kelompok3.streamlit.app/](https://pp-klasifikasi-instrumen-musik-kelompok3.streamlit.app/)
